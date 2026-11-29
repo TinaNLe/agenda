@@ -1,132 +1,148 @@
-class event 
-{
-    constructor(title, time, date, description) 
-    {
-        this.title = title;
-        this.time = time;
-        this.date = date;
-        this.description = description;
-    }
-
-    destroy() 
-    {
-        this.title = null;
-        this.time = null;
-        this.date = null;
-        this.description = null;
-    }
-}
-
 function parseLocalDate(value) {
     const [year, month, day] = value.split("-").map(Number);
     return new Date(year, month - 1, day);
 }
 
+// Same "YYYY-MM-DD" form the date input gives, in local time (toISOString would shift to UTC).
+function toISO(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function addDays(d, n) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+}
+
+function startOfWeekOf(d) {
+    return addDays(d, -d.getDay());
+}
+
+function shortDate(d) {
+    return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
 const today = new Date();
-const startOfWeek = new Date(today);
-startOfWeek.setDate(today.getDate() - today.getDay());
+let weekStart = startOfWeekOf(today);
+// shortcut: events live in memory only and are lost on refresh; add localStorage when they must persist.
+const events = []; // { title, date: "YYYY-MM-DD" }
 
-const endOfWeek = new Date(startOfWeek.getFullYear(), startOfWeek.getMonth(), startOfWeek.getDate() + 6);
+let monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
 
-const weekdayButtons = {};
-document.querySelectorAll(".day[data-weekday]").forEach(function (dayEl) {
-    weekdayButtons[dayEl.dataset.weekday] = dayEl.querySelector("button");
-});
-const nextWeekButton = document.querySelector(".day.next-week button");
-
-document.querySelectorAll(".day[data-weekday]").forEach(function (dayEl) {
-    const cellDate = new Date(startOfWeek);
-    cellDate.setDate(startOfWeek.getDate() + Number(dayEl.dataset.weekday));
-
-    const dateLabel = document.createElement("span");
-    dateLabel.className = "date-num";
-    dateLabel.textContent = cellDate.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-    dayEl.querySelector("h2").appendChild(dateLabel);
-
-    if (cellDate.toDateString() === today.toDateString()) {
-        dayEl.classList.add("today");
-    }
-});
-
-const monthTitle = document.querySelector(".month-title");
+const monthTitle = document.querySelector(".month-view .nav-label");
 const monthGrid = document.querySelector(".month-grid");
 
-monthTitle.textContent = today.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+function renderMonth() {
+    const year = monthStart.getFullYear();
+    const month = monthStart.getMonth();
+    monthTitle.textContent = monthStart.toLocaleDateString(undefined, { month: "long", year: "numeric" });
 
-const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
-const firstWeekdayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).getDay();
-
-for (let i = 0; i < firstWeekdayOfMonth; i++) {
-    const emptyCell = document.createElement("div");
-    emptyCell.className = "month-cell empty";
-    monthGrid.appendChild(emptyCell);
-}
-
-for (let day = 1; day <= daysInMonth; day++) {
-    const cell = document.createElement("div");
-    cell.className = "month-cell";
-    cell.textContent = day;
-
-    if (day === today.getDate()) {
-        cell.classList.add("today");
+    const cells = [];
+    for (let i = 0; i < monthStart.getDay(); i++) {
+        const emptyCell = document.createElement("div");
+        emptyCell.className = "month-cell empty";
+        cells.push(emptyCell);
     }
 
-    monthGrid.appendChild(cell);
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    for (let day = 1; day <= daysInMonth; day++) {
+        const iso = toISO(new Date(year, month, day));
+        const cell = document.createElement("div");
+        cell.className = "month-cell";
+        cell.classList.toggle("today", iso === toISO(today));
+
+        const num = document.createElement("span");
+        num.className = "cell-num";
+        num.textContent = day;
+        cell.appendChild(num);
+
+        events.filter(ev => ev.date === iso).forEach(function (ev) {
+            const title = document.createElement("div");
+            title.className = "cell-event";
+            title.textContent = ev.title;
+            title.title = ev.title; // full text on hover when it is cut off
+            cell.appendChild(title);
+        });
+
+        cells.push(cell);
+    }
+
+    monthGrid.replaceChildren(...cells);
 }
+
+function showMonth(start) {
+    monthStart = start;
+    renderMonth();
+}
+
+document.getElementById("prev-month").addEventListener("click", () => showMonth(new Date(monthStart.getFullYear(), monthStart.getMonth() - 1, 1)));
+document.getElementById("next-month").addEventListener("click", () => showMonth(new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 1)));
+document.getElementById("this-month").addEventListener("click", () => showMonth(new Date(today.getFullYear(), today.getMonth(), 1)));
+
+const weekLabel = document.querySelector(".planner .nav-label");
+const dayEls = document.querySelectorAll(".day[data-weekday]");
+
+function eventItem(ev) {
+    const item = document.createElement("li");
+
+    const label = document.createElement("span");
+    label.textContent = ev.title;
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "×";
+    deleteButton.className = "delete-event";
+    deleteButton.setAttribute("aria-label", `Delete ${ev.title}`);
+    deleteButton.addEventListener("click", function () {
+        events.splice(events.indexOf(ev), 1);
+        render();
+    });
+
+    item.append(label, deleteButton);
+    return item;
+}
+
+function render() {
+    const weekEnd = addDays(weekStart, 6);
+    weekLabel.textContent = `${shortDate(weekStart)} – ${shortDate(weekEnd)}, ${weekEnd.getFullYear()}`;
+
+    dayEls.forEach(function (dayEl) {
+        const date = addDays(weekStart, Number(dayEl.dataset.weekday));
+        const iso = toISO(date);
+        dayEl.dataset.date = iso;
+        dayEl.querySelector(".date-num").textContent = shortDate(date);
+        dayEl.classList.toggle("today", iso === toISO(today));
+        dayEl.querySelector("ul").replaceChildren(...events.filter(ev => ev.date === iso).map(eventItem));
+    });
+
+    renderMonth();
+}
+
+function showWeek(start) {
+    weekStart = start;
+    render();
+}
+
+document.getElementById("prev-week").addEventListener("click", () => showWeek(addDays(weekStart, -7)));
+document.getElementById("next-week").addEventListener("click", () => showWeek(addDays(weekStart, 7)));
+document.getElementById("this-week").addEventListener("click", () => showWeek(startOfWeekOf(today)));
 
 const dialog = document.getElementById("event-dialog");
 const eventForm = dialog.querySelector("form");
 const titleInput = document.getElementById("event-title");
 const dateInput = document.getElementById("event-date");
 
-let activeButton = null;
-
-document.querySelectorAll(".day").forEach(function (dayEl) {
-    const button = dayEl.querySelector("button");
-
-    button.addEventListener("click", function () {
-        activeButton = button;
+dayEls.forEach(function (dayEl) {
+    dayEl.querySelector(".add-event").addEventListener("click", function () {
         titleInput.value = "";
-        dateInput.value = "";
+        dateInput.value = dayEl.dataset.date;
         dialog.showModal();
     });
 });
 
 eventForm.addEventListener("submit", function (e) {
-    if (!e.submitter || e.submitter.value !== "add" || !activeButton) return;
+    if (!e.submitter || e.submitter.value !== "add") return;
 
-    const newEvent = new event(titleInput.value, null, dateInput.value, null);
-    const enteredDate = parseLocalDate(dateInput.value);
-
-    // Only the current month is drawn; data-events counts events on that cell and CSS shows the "*".
-    const cell = enteredDate.getMonth() === today.getMonth() && enteredDate.getFullYear() === today.getFullYear()
-        ? monthGrid.children[firstWeekdayOfMonth + enteredDate.getDate() - 1]
-        : null;
-    if (cell) cell.dataset.events = (Number(cell.dataset.events) || 0) + 1;
-
-    const item = document.createElement("li");
-
-    const label = document.createElement("span");
-    label.textContent = `${newEvent.title} — ${newEvent.date}`;
-    item.appendChild(label);
-
-    const deleteButton = document.createElement("button");
-    deleteButton.textContent = "×";
-    deleteButton.className = "delete-event";
-    deleteButton.addEventListener("click", function () {
-        newEvent.destroy();
-        item.remove();
-        if (cell) {
-            const left = cell.dataset.events - 1;
-            if (left > 0) cell.dataset.events = left;
-            else delete cell.dataset.events;
-        }
-    });
-    item.appendChild(deleteButton);
-
-    const targetButton = enteredDate > endOfWeek
-        ? nextWeekButton
-        : (weekdayButtons[enteredDate.getDay()] || activeButton);
-
-    targetButton.insertAdjacentElement("beforebegin", item);
+    events.push({ title: titleInput.value, date: dateInput.value });
+    // Jump to the event's week so a date changed in the dialog is still visible.
+    showWeek(startOfWeekOf(parseLocalDate(dateInput.value)));
 });
+
+render();

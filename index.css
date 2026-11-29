@@ -57,27 +57,113 @@ h2 {
     transform: translateX(24px);
 }
 
+.planner {
+    padding: 0 16px 16px;
+    max-width: 1100px;
+    margin: 0 auto;
+    font-family: sans-serif;
+}
+
+.view-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.view-nav button {
+    background: none;
+    border: 1px solid #3A4740;
+    border-radius: 6px;
+    color: #E5E5E0;
+    cursor: pointer;
+    font-size: 15px;
+    padding: 6px 12px;
+}
+
+.view-nav button:hover {
+    border-color: #5C8A72;
+}
+
+.nav-label {
+    margin: 0 0 0 8px;
+    font-size: 20px;
+    color: #fdfdfd;
+}
+
+/* Two-page spread: Sun–Wed on the left page, Thu–Sat on the right. */
 .days {
-    padding: 0 16px;
-    color:#fdfdfd
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    color: #fdfdfd;
+}
+
+/* Phones: right page goes under the left one. */
+@media (max-width: 640px) {
+    .days {
+        grid-template-columns: 1fr;
+    }
+}
+
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
 .day {
-    padding: 8px 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 140px;
+    padding: 12px;
+    border: 1px solid #3A4740;
+    border-radius: 8px;
 }
 
-.day button {
-    display: block;
+.day.today {
+    border-color: #5C8A72;
+}
+
+.day h2 {
+    margin: 0 0 4px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #3A4740;
+    font-size: 16px;
+}
+
+/* Ruled lines, like planner paper; events sit one per line. */
+.day ul {
+    flex: 1;
+    margin: 0;
+    padding: 0;
+    background: repeating-linear-gradient(transparent 0 27px, #2A3530 27px 28px);
 }
 
 .day li {
     color: #E5E5E0;
     list-style: none;
-    padding: 2px 0;
+    line-height: 28px;
     display: flex;
     align-items: center;
-    justify-content: flex-start;
     gap: 8px;
+}
+
+.add-event {
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 0;
+    background: none;
+    border: none;
+    color: #8CA396;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.add-event:hover {
+    color: #8FD9B6;
 }
 
 .delete-event {
@@ -88,14 +174,14 @@ h2 {
     font-size: 14px;
     line-height: 1;
     padding: 0 4px;
-    margin: 10px;
+    margin-left: auto;
 }
 
 .delete-event:hover {
     color: #D9736C;
 }
 
-body[data-view="calendar"] .days {
+body[data-view="calendar"] .planner {
     display: none;
 }
 
@@ -121,11 +207,6 @@ body[data-view="calendar"] .month-view {
     display: block;
 }
 
-.month-title {
-    text-align: center;
-    margin-bottom: 12px;
-}
-
 .month-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -135,8 +216,10 @@ body[data-view="calendar"] .month-view {
 .month-cell {
     aspect-ratio: 1;
     display: flex;
-    align-items: flex-start;
-    justify-content: flex-end;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0; /* lets long titles shrink to "…" instead of widening the column */
+    overflow: hidden;
     padding: 6px;
     box-sizing: border-box;
     border: 1px solid #3A4740;
@@ -145,8 +228,20 @@ body[data-view="calendar"] .month-view {
     font-size: 14px;
 }
 
-.month-cell[data-events]::after {
-    content: "*";
+.cell-num {
+    align-self: flex-end;
+}
+
+.cell-event {
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: #2F4A3C;
+    color: #E5E5E0;
+    font-size: 11px;
+    font-weight: normal;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .month-cell.empty {
