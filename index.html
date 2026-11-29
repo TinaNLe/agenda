@@ -17,13 +17,13 @@
         </div>
 
         <div class="days">
-            <div class="day" <h2>Sunday</h2><button>Add Event</button></div>
-            <div class="day" <h2>Monday</h2><button>Add Event</button></div>
-            <div class="day" <h2>Tuesday</h2><button>Add Event</button></div>
-            <div class="day" <h2>Wednesday</h2><button>Add Event</button></div>
-            <div class="day" <h2>Thursday</h2><button>Add Event</button></div>
-            <div class="day" <h2>Friday</h2><button>Add Event</button></div>
-            <div class="day" <h2>Saturday</h2><button>Add Event</button></div>
+            <div class="day" data-weekday="0"><h2>Sunday</h2><button>Add Event</button></div>
+            <div class="day" data-weekday="1"><h2>Monday</h2><button>Add Event</button></div>
+            <div class="day" data-weekday="2"><h2>Tuesday</h2><button>Add Event</button></div>
+            <div class="day" data-weekday="3"><h2>Wednesday</h2><button>Add Event</button></div>
+            <div class="day" data-weekday="4"><h2>Thursday</h2><button>Add Event</button></div>
+            <div class="day" data-weekday="5"><h2>Friday</h2><button>Add Event</button></div>
+            <div class="day" data-weekday="6"><h2>Saturday</h2><button>Add Event</button></div>
             <div class="day next-week"><h2>Next Week...</h2><button>Add Event</button></div>
         </div>
 
@@ -31,6 +31,8 @@
             <h2 class="month-title"></h2>
             <div class="month-grid"></div>
         </div>
+
+        <p id="storage-status" class="storage-status" role="status" aria-live="polite"></p>
 
         <dialog id="event-dialog">
             <form method="dialog">
@@ -48,6 +50,7 @@
         </dialog>
 
         <script src="nav.js"></script>
+        <script src="calendar.js"></script>
         <script src="index.js"></script>
     </body>
 </html>

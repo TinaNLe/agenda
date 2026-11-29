@@ -2,6 +2,48 @@ html {
     background: #1D2521
 }
 
+body.landing-page {
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: sans-serif;
+}
+
+.landing-content {
+    padding: 24px;
+    text-align: center;
+}
+
+.landing-title {
+    margin: 0 0 24px;
+    color: #fdfdfd;
+    font-size: clamp(2rem, 6vw, 3rem);
+}
+
+.landing-button {
+    display: inline-block;
+    padding: 14px 28px;
+    border: 1px solid #5C8A72;
+    border-radius: 8px;
+    background: #3A4740;
+    color: #E5E5E0;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.landing-button:hover {
+    background: #5C8A72;
+    transform: translateY(-2px);
+}
+
+.landing-button:focus-visible {
+    outline: 2px solid #8FD9B6;
+    outline-offset: 3px;
+}
+
 h2 {
     color: #fdfdfd;
 }
@@ -133,16 +175,45 @@ body[data-view="calendar"] .month-view {
 }
 
 .month-cell {
-    aspect-ratio: 1;
     display: flex;
-    align-items: flex-start;
-    justify-content: flex-end;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    min-height: 100px;
     padding: 6px;
     box-sizing: border-box;
     border: 1px solid #3A4740;
     border-radius: 6px;
     color: #E5E5E0;
     font-size: 14px;
+    min-width: 0;
+}
+
+.month-cell:not(.empty) {
+    transition: transform 0.15s ease;
+}
+
+.month-cell:not(.empty):hover {
+    position: relative;
+    z-index: 1;
+    transform: scale(1.04);
+}
+
+.month-day-number {
+    align-self: flex-end;
+}
+
+.month-cell.has-events {
+    border-color: #5C8A72;
+    background: rgba(92, 138, 114, 0.16);
+}
+
+.calendar-event {
+    padding: 3px 4px;
+    border-radius: 4px;
+    background: rgba(92, 138, 114, 0.35);
+    font-size: 12px;
+    overflow-wrap: anywhere;
 }
 
 .month-cell.empty {
@@ -154,6 +225,17 @@ body[data-view="calendar"] .month-view {
     background: rgba(92, 138, 114, 0.12);
     color: #8FD9B6;
     font-weight: bold;
+}
+
+.month-cell.cursor-highlight {
+    border-color: #8FD9B6;
+    background: rgba(143, 217, 182, 0.22);
+    box-shadow: inset 0 0 0 1px #8FD9B6;
+}
+
+.storage-status {
+    padding: 0 16px;
+    color: #E5E5E0;
 }
 
 dialog#event-dialog {
