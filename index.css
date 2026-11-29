@@ -2,46 +2,45 @@ html {
     background: #1D2521
 }
 
-body.landing-page {
+.welcome-page {
     min-height: 100vh;
     margin: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: sans-serif;
 }
 
-.landing-content {
-    padding: 24px;
+.welcome {
+    min-height: 100vh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    font-family: sans-serif;
     text-align: center;
 }
 
-.landing-title {
-    margin: 0 0 24px;
+.welcome h1 {
+    margin: 0;
     color: #fdfdfd;
-    font-size: clamp(2rem, 6vw, 3rem);
+    font-size: clamp(48px, 10vw, 96px);
 }
 
-.landing-button {
+.begin-button {
     display: inline-block;
-    padding: 14px 28px;
+    padding: 12px 20px;
     border: 1px solid #5C8A72;
     border-radius: 8px;
-    background: #3A4740;
-    color: #E5E5E0;
-    font-size: 1rem;
+    background: #2F4A3C;
+    color: #fdfdfd;
+    font-size: 18px;
     text-decoration: none;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-.landing-button:hover {
-    background: #5C8A72;
-    transform: translateY(-2px);
-}
-
-.landing-button:focus-visible {
-    outline: 2px solid #8FD9B6;
-    outline-offset: 3px;
+.begin-button:hover,
+.begin-button:focus-visible {
+    background: #3A5E4B;
+    border-color: #8FD9B6;
 }
 
 h2 {
@@ -99,27 +98,113 @@ h2 {
     transform: translateX(24px);
 }
 
+.planner {
+    padding: 0 16px 16px;
+    max-width: 1100px;
+    margin: 0 auto;
+    font-family: sans-serif;
+}
+
+.view-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.view-nav button {
+    background: none;
+    border: 1px solid #3A4740;
+    border-radius: 6px;
+    color: #E5E5E0;
+    cursor: pointer;
+    font-size: 15px;
+    padding: 6px 12px;
+}
+
+.view-nav button:hover {
+    border-color: #5C8A72;
+}
+
+.nav-label {
+    margin: 0 0 0 8px;
+    font-size: 20px;
+    color: #fdfdfd;
+}
+
+/* Two-page spread: Sun–Wed on the left page, Thu–Sat on the right. */
 .days {
-    padding: 0 16px;
-    color:#fdfdfd
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    color: #fdfdfd;
+}
+
+/* Phones: right page goes under the left one. */
+@media (max-width: 640px) {
+    .days {
+        grid-template-columns: 1fr;
+    }
+}
+
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
 .day {
-    padding: 8px 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 140px;
+    padding: 12px;
+    border: 1px solid #3A4740;
+    border-radius: 8px;
 }
 
-.day button {
-    display: block;
+.day.today {
+    border-color: #5C8A72;
+}
+
+.day h2 {
+    margin: 0 0 4px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #3A4740;
+    font-size: 16px;
+}
+
+/* Ruled lines, like planner paper; events sit one per line. */
+.day ul {
+    flex: 1;
+    margin: 0;
+    padding: 0;
+    background: repeating-linear-gradient(transparent 0 27px, #2A3530 27px 28px);
 }
 
 .day li {
     color: #E5E5E0;
     list-style: none;
-    padding: 2px 0;
+    line-height: 28px;
     display: flex;
     align-items: center;
-    justify-content: flex-start;
     gap: 8px;
+}
+
+.add-event {
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 0;
+    background: none;
+    border: none;
+    color: #8CA396;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.add-event:hover {
+    color: #8FD9B6;
 }
 
 .delete-event {
@@ -130,14 +215,14 @@ h2 {
     font-size: 14px;
     line-height: 1;
     padding: 0 4px;
-    margin: 10px;
+    margin-left: auto;
 }
 
 .delete-event:hover {
     color: #D9736C;
 }
 
-body[data-view="calendar"] .days {
+body[data-view="calendar"] .planner {
     display: none;
 }
 
@@ -163,11 +248,6 @@ body[data-view="calendar"] .month-view {
     display: block;
 }
 
-.month-title {
-    text-align: center;
-    margin-bottom: 12px;
-}
-
 .month-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -175,45 +255,36 @@ body[data-view="calendar"] .month-view {
 }
 
 .month-cell {
+    aspect-ratio: 1;
     display: flex;
     flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
-    min-height: 100px;
+    gap: 2px;
+    min-width: 0; /* lets long titles shrink to "…" instead of widening the column */
+    overflow: hidden;
     padding: 6px;
     box-sizing: border-box;
     border: 1px solid #3A4740;
     border-radius: 6px;
     color: #E5E5E0;
     font-size: 14px;
-    min-width: 0;
-}
-
-.month-cell:not(.empty) {
-    transition: transform 0.15s ease;
-}
-
-.month-cell:not(.empty):hover {
     position: relative;
-    z-index: 1;
-    transform: scale(1.04);
+    transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.month-day-number {
+.cell-num {
     align-self: flex-end;
 }
 
-.month-cell.has-events {
-    border-color: #5C8A72;
-    background: rgba(92, 138, 114, 0.16);
-}
-
-.calendar-event {
-    padding: 3px 4px;
-    border-radius: 4px;
-    background: rgba(92, 138, 114, 0.35);
-    font-size: 12px;
-    overflow-wrap: anywhere;
+.cell-event {
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: #2F4A3C;
+    color: #E5E5E0;
+    font-size: 11px;
+    font-weight: normal;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .month-cell.empty {
@@ -227,15 +298,12 @@ body[data-view="calendar"] .month-view {
     font-weight: bold;
 }
 
-.month-cell.cursor-highlight {
+.month-cell:not(.empty):hover {
+    z-index: 1;
+    transform: scale(1.04);
     border-color: #8FD9B6;
-    background: rgba(143, 217, 182, 0.22);
-    box-shadow: inset 0 0 0 1px #8FD9B6;
-}
-
-.storage-status {
-    padding: 0 16px;
-    color: #E5E5E0;
+    background: rgba(92, 138, 114, 0.24);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 dialog#event-dialog {

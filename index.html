@@ -4,6 +4,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Agenda</title>
+        <link rel="icon" href="data:,">
         <link rel="stylesheet" href="index.css">
     </head>
     <body>
@@ -16,23 +17,37 @@
             <span>Calendar</span>
         </div>
 
-        <div class="days">
-            <div class="day" data-weekday="0"><h2>Sunday</h2><button>Add Event</button></div>
-            <div class="day" data-weekday="1"><h2>Monday</h2><button>Add Event</button></div>
-            <div class="day" data-weekday="2"><h2>Tuesday</h2><button>Add Event</button></div>
-            <div class="day" data-weekday="3"><h2>Wednesday</h2><button>Add Event</button></div>
-            <div class="day" data-weekday="4"><h2>Thursday</h2><button>Add Event</button></div>
-            <div class="day" data-weekday="5"><h2>Friday</h2><button>Add Event</button></div>
-            <div class="day" data-weekday="6"><h2>Saturday</h2><button>Add Event</button></div>
-            <div class="day next-week"><h2>Next Week...</h2><button>Add Event</button></div>
+        <div class="planner">
+            <header class="view-nav">
+                <button id="this-week">Today</button>
+                <button id="prev-week" aria-label="Previous week">‹</button>
+                <button id="next-week" aria-label="Next week">›</button>
+                <h1 class="nav-label"></h1>
+            </header>
+            <div class="days">
+                <div class="page">
+                    <section class="day" data-weekday="0"><h2>Sunday<span class="date-num"></span></h2><ul></ul><button class="add-event">+ Add event</button></section>
+                    <section class="day" data-weekday="1"><h2>Monday<span class="date-num"></span></h2><ul></ul><button class="add-event">+ Add event</button></section>
+                    <section class="day" data-weekday="2"><h2>Tuesday<span class="date-num"></span></h2><ul></ul><button class="add-event">+ Add event</button></section>
+                    <section class="day" data-weekday="3"><h2>Wednesday<span class="date-num"></span></h2><ul></ul><button class="add-event">+ Add event</button></section>
+                </div>
+                <div class="page">
+                    <section class="day" data-weekday="4"><h2>Thursday<span class="date-num"></span></h2><ul></ul><button class="add-event">+ Add event</button></section>
+                    <section class="day" data-weekday="5"><h2>Friday<span class="date-num"></span></h2><ul></ul><button class="add-event">+ Add event</button></section>
+                    <section class="day" data-weekday="6"><h2>Saturday<span class="date-num"></span></h2><ul></ul><button class="add-event">+ Add event</button></section>
+                </div>
+            </div>
         </div>
 
         <div class="month-view">
-            <h2 class="month-title"></h2>
+            <header class="view-nav">
+                <button id="this-month">Today</button>
+                <button id="prev-month" aria-label="Previous month">‹</button>
+                <button id="next-month" aria-label="Next month">›</button>
+                <h1 class="nav-label"></h1>
+            </header>
             <div class="month-grid"></div>
         </div>
-
-        <p id="storage-status" class="storage-status" role="status" aria-live="polite"></p>
 
         <dialog id="event-dialog">
             <form method="dialog">
@@ -50,7 +65,6 @@
         </dialog>
 
         <script src="nav.js"></script>
-        <script src="calendar.js"></script>
         <script src="index.js"></script>
     </body>
 </html>
