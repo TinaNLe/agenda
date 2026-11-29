@@ -145,6 +145,10 @@ body[data-view="calendar"] .month-view {
     font-size: 14px;
 }
 
+.month-cell[data-events]::after {
+    content: "*";
+}
+
 .month-cell.empty {
     border-color: transparent;
 }

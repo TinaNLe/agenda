@@ -96,6 +96,13 @@ eventForm.addEventListener("submit", function (e) {
     if (!e.submitter || e.submitter.value !== "add" || !activeButton) return;
 
     const newEvent = new event(titleInput.value, null, dateInput.value, null);
+    const enteredDate = parseLocalDate(dateInput.value);
+
+    // Only the current month is drawn; data-events counts events on that cell and CSS shows the "*".
+    const cell = enteredDate.getMonth() === today.getMonth() && enteredDate.getFullYear() === today.getFullYear()
+        ? monthGrid.children[firstWeekdayOfMonth + enteredDate.getDate() - 1]
+        : null;
+    if (cell) cell.dataset.events = (Number(cell.dataset.events) || 0) + 1;
 
     const item = document.createElement("li");
 
@@ -109,31 +116,17 @@ eventForm.addEventListener("submit", function (e) {
     deleteButton.addEventListener("click", function () {
         newEvent.destroy();
         item.remove();
+        if (cell) {
+            const left = cell.dataset.events - 1;
+            if (left > 0) cell.dataset.events = left;
+            else delete cell.dataset.events;
+        }
     });
     item.appendChild(deleteButton);
 
-    const enteredDate = parseLocalDate(dateInput.value);
     const targetButton = enteredDate > endOfWeek
         ? nextWeekButton
         : (weekdayButtons[enteredDate.getDay()] || activeButton);
 
     targetButton.insertAdjacentElement("beforebegin", item);
-
-    // --- Add asterisk to calendar cell ---
-const eventDate = parseLocalDate(dateInput.value);
-const eventDay = eventDate.getDate();
-
-// Find the matching calendar cell
-const calendarCells = document.querySelectorAll(".month-cell:not(.empty)");
-const targetCell = Array.from(calendarCells).find(c => Number(c.textContent) === eventDay);
-
-if (targetCell) {
-    // Avoid duplicate asterisks
-    if (!targetCell.querySelector(".event-indicator")) {
-        const indicator = document.createElement("span");
-        indicator.className = "event-indicator";
-        indicator.textContent = "*";
-        targetCell.appendChild(indicator);
-    }
-}
 });
