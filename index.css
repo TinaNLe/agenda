@@ -300,7 +300,7 @@ body[data-view="calendar"] .month-view {
 
 .month-cell:not(.empty):hover {
     z-index: 1;
-    transform: scale(1.04);
+    transform: scale(1.2;
     border-color: #8FD9B6;
     background: rgba(92, 138, 114, 0.24);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
