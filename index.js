@@ -22,8 +22,28 @@ function shortDate(d) {
 
 const today = new Date();
 let weekStart = startOfWeekOf(today);
-// shortcut: events live in memory only and are lost on refresh; add localStorage when they must persist.
-const events = []; // { title, date: "YYYY-MM-DD" }
+const EVENT_STORAGE_KEY = "agenda-events";
+
+function loadEvents() {
+    const savedEvents = localStorage.getItem(EVENT_STORAGE_KEY);
+    if (savedEvents === null) return [];
+
+    const parsedEvents = JSON.parse(savedEvents);
+    if (!Array.isArray(parsedEvents) || !parsedEvents.every(ev =>
+        ev && typeof ev.title === "string" && typeof ev.date === "string"
+    )) {
+        throw new Error("Saved agenda events have an invalid format.");
+    }
+
+    return parsedEvents;
+}
+
+let events = loadEvents(); // { title, date: "YYYY-MM-DD" }
+
+function saveEvents(nextEvents) {
+    localStorage.setItem(EVENT_STORAGE_KEY, JSON.stringify(nextEvents));
+    events = nextEvents;
+}
 
 let monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
 
@@ -91,7 +111,7 @@ function eventItem(ev) {
     deleteButton.className = "delete-event";
     deleteButton.setAttribute("aria-label", `Delete ${ev.title}`);
     deleteButton.addEventListener("click", function () {
-        events.splice(events.indexOf(ev), 1);
+        saveEvents(events.filter(event => event !== ev));
         render();
     });
 
@@ -140,7 +160,7 @@ dayEls.forEach(function (dayEl) {
 eventForm.addEventListener("submit", function (e) {
     if (!e.submitter || e.submitter.value !== "add") return;
 
-    events.push({ title: titleInput.value, date: dateInput.value });
+    saveEvents([...events, { title: titleInput.value, date: dateInput.value }]);
     // Jump to the event's week so a date changed in the dialog is still visible.
     showWeek(startOfWeekOf(parseLocalDate(dateInput.value)));
 });

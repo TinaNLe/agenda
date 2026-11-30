@@ -2,6 +2,47 @@ html {
     background: #1D2521
 }
 
+.welcome-page {
+    min-height: 100vh;
+    margin: 0;
+}
+
+.welcome {
+    min-height: 100vh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    font-family: sans-serif;
+    text-align: center;
+}
+
+.welcome h1 {
+    margin: 0;
+    color: #fdfdfd;
+    font-size: clamp(48px, 10vw, 96px);
+}
+
+.begin-button {
+    display: inline-block;
+    padding: 12px 20px;
+    border: 1px solid #5C8A72;
+    border-radius: 8px;
+    background: #2F4A3C;
+    color: #fdfdfd;
+    font-size: 18px;
+    text-decoration: none;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.begin-button:hover,
+.begin-button:focus-visible {
+    background: #3A5E4B;
+    border-color: #8FD9B6;
+}
+
 h2 {
     color: #fdfdfd;
 }
@@ -226,6 +267,8 @@ body[data-view="calendar"] .month-view {
     border-radius: 6px;
     color: #E5E5E0;
     font-size: 14px;
+    position: relative;
+    transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .cell-num {
@@ -253,6 +296,14 @@ body[data-view="calendar"] .month-view {
     background: rgba(92, 138, 114, 0.12);
     color: #8FD9B6;
     font-weight: bold;
+}
+
+.month-cell:not(.empty):hover {
+    z-index: 1;
+    transform: scale(1.2);
+    border-color: #8FD9B6;
+    background: rgba(92, 138, 114, 0.24);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 dialog#event-dialog {
