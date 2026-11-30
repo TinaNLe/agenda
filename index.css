@@ -287,6 +287,22 @@ body[data-view="calendar"] .month-view {
     text-overflow: ellipsis;
 }
 
+.cell-num {
+    align-self: flex-end;
+}
+
+.cell-event {
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: #2F4A3C;
+    color: #E5E5E0;
+    font-size: 11px;
+    font-weight: normal;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .month-cell.empty {
     border-color: transparent;
 }
