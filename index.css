@@ -287,22 +287,6 @@ body[data-view="calendar"] .month-view {
     text-overflow: ellipsis;
 }
 
-.cell-num {
-    align-self: flex-end;
-}
-
-.cell-event {
-    padding: 1px 4px;
-    border-radius: 3px;
-    background: #2F4A3C;
-    color: #E5E5E0;
-    font-size: 11px;
-    font-weight: normal;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
 .month-cell.empty {
     border-color: transparent;
 }
@@ -316,7 +300,7 @@ body[data-view="calendar"] .month-view {
 
 .month-cell:not(.empty):hover {
     z-index: 1;
-    transform: scale(1.2;
+    transform: scale(1.2);
     border-color: #8FD9B6;
     background: rgba(92, 138, 114, 0.24);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
