@@ -179,7 +179,7 @@ h2 {
 .day ul {
     flex: 1;
     margin: 0;
-    padding: 0;
+    padding: 0 0 28px; /* one blank ruled line always left to click on */
     background: repeating-linear-gradient(transparent 0 27px, #2A3530 27px 28px);
 }
 
@@ -190,6 +190,38 @@ h2 {
     display: flex;
     align-items: center;
     gap: 8px;
+}
+
+.day {
+    cursor: text;
+}
+
+.day li::before {
+    content: "•";
+}
+
+.day li.indent {
+    padding-left: 20px;
+}
+
+.day li.indent::before {
+    content: "◦";
+}
+
+.day li span {
+    flex: 1;
+    min-width: 0;
+}
+
+.new-event {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    background: none;
+    border: none;
+    outline: none;
+    color: inherit;
+    font: inherit;
 }
 
 .add-event {
@@ -285,6 +317,18 @@ body[data-view="calendar"] .month-view {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.cell-event {
+    cursor: grab;
+}
+
+.cell-edit {
+    min-width: 0;
+    border: none;
+    outline: 1px solid #8FD9B6;
+    font-family: inherit;
+    cursor: text;
 }
 
 .month-cell.empty {
