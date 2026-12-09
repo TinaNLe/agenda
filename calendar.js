@@ -3,6 +3,7 @@ const monthGrid = document.querySelector(".month-grid");
 const calendarCells = new Map();
 const calendarToday = new Date();
 
+/* Convert a Date into a YYYY-MM-DD key for calendar lookups. */
 function toDateKey(date) {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -62,6 +63,7 @@ for (let day = 1; day <= daysInMonth; day++) {
     monthGrid.appendChild(cell);
 }
 
+/* Add an event label to the matching calendar date. */
 function addCalendarEvent(date, title) {
     const cell = calendarCells.get(date);
     if (!cell) return;
@@ -74,6 +76,7 @@ function addCalendarEvent(date, title) {
     return eventLabel;
 }
 
+/* Remove an event label and clear its cell's event state. */
 function removeCalendarEvent(eventLabel) {
     if (!eventLabel || !eventLabel.parentElement) return;
 
