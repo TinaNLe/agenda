@@ -1,3 +1,4 @@
+/* Page background and full-height welcome layout. */
 html {
     background: #1D2521
 }
@@ -46,6 +47,7 @@ html {
 h2 {
     color: #fdfdfd;
 }
+/* Primary view switch and animated toggle control. */
 .view-switch {
     display: flex;
     align-items: center;
@@ -98,6 +100,7 @@ h2 {
     transform: translateX(24px);
 }
 
+/* Weekly agenda layout and navigation. */
 .planner {
     padding: 0 16px 16px;
     max-width: 1100px;
@@ -133,6 +136,7 @@ h2 {
     color: #fdfdfd;
 }
 
+/* Main two-page spread for the weekly agenda. */
 /* Two-page spread: Sun–Wed on the left page, Thu–Sat on the right. */
 .days {
     display: grid;
@@ -154,6 +158,7 @@ h2 {
     gap: 12px;
 }
 
+/* Weekday rows and their ruled, planner-paper background. */
 .day {
     flex: 1 0 auto;
     display: flex;
@@ -269,6 +274,7 @@ body[data-view="calendar"] .planner {
     color: #8FD9B6;
 }
 
+/* Month navigation, grid, and day cells. */
 .month-view {
     display: none;
     padding: 0 16px;
@@ -341,7 +347,7 @@ body[data-view="calendar"] .month-view {
     color: #8FD9B6;
     font-weight: bold;
 }
-
+/* interactivity for calendar view when hovering*/
 .month-cell:not(.empty):hover {
     z-index: 1;
     transform: scale(1.2);
@@ -350,6 +356,7 @@ body[data-view="calendar"] .month-view {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
+/* Add-event dialog and form controls. */
 dialog#event-dialog {
     background: #1D2521;
     color: #E5E5E0;

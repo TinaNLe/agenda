@@ -1,21 +1,26 @@
+/* Convert a YYYY-MM-DD string into a local Date object. */
 function parseLocalDate(value) {
     const [year, month, day] = value.split("-").map(Number);
     return new Date(year, month - 1, day);
 }
 
 // Same "YYYY-MM-DD" form the date input gives, in local time (toISOString would shift to UTC).
+/* Format a Date as a local YYYY-MM-DD string. */
 function toISO(d) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
+/* Return a Date shifted by a number of days. */
 function addDays(d, n) {
     return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 }
 
+/* Find the Sunday at the start of the given Date's week. */
 function startOfWeekOf(d) {
     return addDays(d, -d.getDay());
 }
 
+/* Format a Date with its abbreviated month and day. */
 function shortDate(d) {
     return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
@@ -24,6 +29,7 @@ const today = new Date();
 let weekStart = startOfWeekOf(today);
 const EVENT_STORAGE_KEY = "agenda-events";
 
+/* Load and validate saved events from local storage. */
 function loadEvents() {
     const savedEvents = localStorage.getItem(EVENT_STORAGE_KEY);
     if (savedEvents === null) return [];
@@ -40,6 +46,7 @@ function loadEvents() {
 
 let events = loadEvents(); // { title, date: "YYYY-MM-DD" }
 
+/* Persist events and update the in-memory event list. */
 function saveEvents(nextEvents) {
     localStorage.setItem(EVENT_STORAGE_KEY, JSON.stringify(nextEvents));
     events = nextEvents;
@@ -50,6 +57,7 @@ let monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
 const monthTitle = document.querySelector(".month-view .nav-label");
 const monthGrid = document.querySelector(".month-grid");
 
+/* Draw the month grid and place matching events in their dates. */
 function renderMonth() {
     const year = monthStart.getFullYear();
     const month = monthStart.getMonth();
@@ -97,6 +105,7 @@ function renderMonth() {
 
 let draggedEvent = null;
 
+/* Create an editable, draggable event label for a calendar cell. */
 function cellEvent(ev) {
     const title = document.createElement("div");
     title.className = "cell-event";
@@ -115,6 +124,7 @@ function cellEvent(ev) {
 
 // Edit an event's title in place in the month grid. Enter or clicking away saves;
 // clearing the title deletes the event.
+/* Replace a calendar event label with an inline edit field. */
 function editCellEvent(title, ev) {
     const input = document.createElement("input");
     input.className = "cell-event cell-edit";
@@ -142,6 +152,7 @@ function editCellEvent(title, ev) {
     input.addEventListener("blur", finish);
 }
 
+/* Change the displayed month and redraw the month grid. */
 function showMonth(start) {
     monthStart = start;
     renderMonth();
@@ -154,6 +165,7 @@ document.getElementById("this-month").addEventListener("click", () => showMonth(
 const weekLabel = document.querySelector(".planner .nav-label");
 const dayEls = document.querySelectorAll(".day[data-weekday]");
 
+/* Create a deleteable event row for the weekly agenda. */
 function eventItem(ev) {
     const item = document.createElement("li");
     item.classList.toggle("indent", ev.indent === true);
@@ -178,11 +190,13 @@ function eventItem(ev) {
     return item;
 }
 
+/* Redraw both the week agenda and month calendar. */
 function render() {
     renderWeek();
     renderMonth();
 }
 
+/* Populate the seven agenda days for the selected week. */
 function renderWeek() {
     const weekEnd = addDays(weekStart, 6);
     weekLabel.textContent = `${shortDate(weekStart)} – ${shortDate(weekEnd)}, ${weekEnd.getFullYear()}`;
@@ -197,6 +211,7 @@ function renderWeek() {
     });
 }
 
+/* Change the displayed week and redraw both views. */
 function showWeek(start) {
     weekStart = start;
     render();
@@ -214,6 +229,7 @@ const dateInput = document.getElementById("event-date");
 // Type a new event straight onto the day's lines. Enter saves and starts the next line,
 // Tab moves it one bullet in
 // Backspace at the start of the row moves it back out
+/* Open an inline editor for creating or updating a weekday event. */
 function startTyping(dayEl, indent, editing) {
     const item = document.createElement("li");
     item.classList.toggle("indent", indent === true);
