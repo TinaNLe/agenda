@@ -84,6 +84,12 @@ function renderMonth() {
 
         cell.append(...events.filter(ev => ev.date === iso).map(cellEvent));
 
+        // Click empty space in the day to type a new event there.
+        cell.addEventListener("click", function (e) {
+            if (e.target.closest(".cell-event")) return;
+            cellEditor(cell, iso);
+        });
+
         // Drop a dragged event here to move it to this day.
         cell.addEventListener("dragover", function (e) {
             if (draggedEvent) e.preventDefault();
@@ -105,51 +111,71 @@ function renderMonth() {
 
 let draggedEvent = null;
 
-/* Create an editable, draggable event label for a calendar cell. */
+/* Create an editable, draggable, deletable event label for a calendar cell. */
 function cellEvent(ev) {
-    const title = document.createElement("div");
-    title.className = "cell-event";
-    title.textContent = ev.title;
-    title.title = ev.title; // full text on hover when it is cut off
-    title.draggable = true;
-    title.addEventListener("dragstart", function (e) {
+    const el = document.createElement("div");
+    el.className = "cell-event";
+    el.title = ev.title; // full text on hover when it is cut off
+    el.draggable = true;
+    el.addEventListener("dragstart", function (e) {
         draggedEvent = ev;
         e.dataTransfer.effectAllowed = "move";
         e.dataTransfer.setData("text/plain", ev.title); // Firefox won't start a drag without data
     });
-    title.addEventListener("dragend", () => { draggedEvent = null; });
-    title.addEventListener("click", () => editCellEvent(title, ev));
-    return title;
+    el.addEventListener("dragend", () => { draggedEvent = null; });
+    el.addEventListener("click", () => cellEditor(el.parentElement, ev.date, ev, el));
+
+    const label = document.createElement("span");
+    label.className = "cell-title";
+    label.textContent = ev.title;
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "×";
+    deleteButton.className = "delete-event";
+    deleteButton.setAttribute("aria-label", `Delete ${ev.title}`);
+    deleteButton.addEventListener("click", function (e) {
+        e.stopPropagation(); // don't also open the editor
+        saveEvents(events.filter(event => event !== ev));
+        el.remove();
+        renderWeek();
+    });
+
+    el.append(label, deleteButton);
+    return el;
 }
 
-// Edit an event's title in place in the month grid. Enter or clicking away saves;
-// clearing the title deletes the event.
-/* Replace a calendar event label with an inline edit field. */
-function editCellEvent(title, ev) {
+// Type an event in place in the month grid: a new one at the end of `cell`, or, with `ev`,
+// an existing one in place of its label `el`. Enter or clicking away saves (Enter on a new
+// event also opens the next one); clearing the title deletes the event.
+/* Open an inline editor for creating or updating a calendar event. */
+function cellEditor(cell, iso, ev, el) {
     const input = document.createElement("input");
     input.className = "cell-event cell-edit";
-    input.value = ev.title;
-    input.setAttribute("aria-label", `Edit ${ev.title}`);
-    title.replaceWith(input);
+    input.value = ev ? ev.title : "";
+    input.setAttribute("aria-label", ev ? `Edit ${ev.title}` : "New event");
+    if (el) el.replaceWith(input);
+    else cell.append(input);
     input.focus();
 
     let done = false;
-    function finish() {
+    function finish(next) {
         if (done) return; // removing the input below fires blur again
         done = true;
         const newTitle = input.value.trim();
-        const saved = newTitle ? { ...ev, title: newTitle } : null;
-        saveEvents(events.flatMap(e => e !== ev ? [e] : saved ? [saved] : []));
+        const saved = !newTitle ? null : ev ? { ...ev, title: newTitle } : { title: newTitle, date: iso };
+        if (ev) saveEvents(events.flatMap(e => e !== ev ? [e] : saved ? [saved] : []));
+        else if (saved) saveEvents([...events, saved]);
         // Swap only this event, not the whole grid, so a click on another event still lands.
         if (saved) input.replaceWith(cellEvent(saved));
         else input.remove();
         renderWeek();
+        if (next && saved && !ev) cellEditor(cell, iso);
     }
 
     input.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") finish();
+        if (e.key === "Enter") finish(true);
     });
-    input.addEventListener("blur", finish);
+    input.addEventListener("blur", () => finish(false));
 }
 
 /* Change the displayed month and redraw the month grid. */

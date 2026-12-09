@@ -327,6 +327,32 @@ body[data-view="calendar"] .month-view {
 
 .cell-event {
     cursor: grab;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.month-cell:not(.empty) {
+    cursor: text;
+}
+
+.cell-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* The × shows only when hovering or tabbing to an event, to save room in the small cells. */
+.cell-event .delete-event {
+    font-size: 11px;
+    padding: 0 0 0 4px;
+    opacity: 0;
+}
+
+.cell-event:hover .delete-event,
+.cell-event .delete-event:focus-visible {
+    opacity: 1;
 }
 
 .cell-edit {
